@@ -40,3 +40,4 @@ FROM items_clean;
 -- RESULTS:
 -- Revenue from orders_clean : 13,220,248.93
 -- Revenue from items_clean  : 13,220,248.93
+

@@ -84,6 +84,16 @@ ecommerce-sales-customer-satisfaction/
 - Excel analysis pending.
 - Power BI dashboard pending.
 
+## Data Notes
+- The Import Wizard loaded only 279 of 99,224 rows into the reviews table
+  because the comment fields contain line breaks. I found it by checking row
+  counts after the import, then reloaded the table with LOAD DATA, skipping the
+  comment columns (see sql/00b_reload_order_reviews.sql).
+- After the fix, orders_clean has 96,470 delivered orders, 95,824 of them with
+  a review score.
+- 8 delivered orders had no delivery date and were removed, since delivery
+  delay cannot be calculated for them.
+
 ## Key Findings
 
 Will be updated after completing the analysis.
