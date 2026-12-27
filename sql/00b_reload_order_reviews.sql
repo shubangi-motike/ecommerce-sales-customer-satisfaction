@@ -19,7 +19,7 @@ CREATE TABLE order_reviews_new (
 );
 
 -- 2. Load the file (comment columns go into @title and @message and are ignored)
-LOAD DATA LOCAL INFILE 'C:/Users/Motike Shubangi/OneDrive/Documents/GitHub/ecommerce-sales-customer-satisfaction/data/raw/olist_order_reviews_dataset.csv'
+LOAD DATA LOCAL INFILE 'path/to/project/data/raw/olist_order_reviews_dataset.csv'
 INTO TABLE order_reviews_new
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY ''

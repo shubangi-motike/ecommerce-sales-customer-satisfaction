@@ -1,103 +1,43 @@
-# E-Commerce Sales Performance and Customer Satisfaction Drivers
+# E-Commerce Sales Performance & Customer Satisfaction Drivers
 
-An end-to-end data analytics project using the Olist Brazilian E-Commerce dataset to analyse sales performance and understand factors associated with low customer satisfaction.
+## Problem
+Which factors drive sales and low customer ratings on Olist, a Brazilian e-commerce marketplace?
 
-## Project Overview
+## Tools
+- **MySQL:** data checks, cleaning and analysis
+- **Excel:** validation of results
+- **Power BI (DAX):** interactive dashboard
 
-Customer satisfaction plays an important role in the success of an e-commerce business. This project explores sales performance, delivery efficiency, product categories, and customer reviews to identify patterns associated with lower customer ratings.
+## Dashboard
+![Sales Overview](images/Sales%20Overview.png)
+![Customer Satisfaction](images/Customer%20Satisfaction.png)
 
-## Business Objectives
+## Data Issue Found and Fixed
+- **Problem:** the first import of the customer reviews CSV into MySQL loaded only 279 rows, because the review comments contain line breaks.
+- **Fix:** I loaded the file into a new table with `LOAD DATA LOCAL INFILE` (99,224 rows), replaced the incomplete table, and rebuilt the clean orders table.
+- **Why it mattered:** review scores are the base of the satisfaction analysis, so missing rows would have made the results unreliable.
+- **Result:** orders with a review score went from 270 to 95,824.
 
-- Analyse total revenue, order volume, and average order value.
-- Identify monthly sales trends.
-- Evaluate top- and bottom-performing product categories.
-- Analyse customer review score distribution.
-- Examine the relationship between delivery delays and customer ratings.
-- Identify product categories associated with lower review scores.
-- Explore the relationship between freight costs and customer satisfaction.
-
-## Dataset
-
-Olist Brazilian E-Commerce Public Dataset.
-
-The dataset includes information about customers, orders, order items, products, payments, reviews, and product categories.
-
-## Tools and Technologies
-
-- SQL (MySQL): Data cleaning, transformation, and analysis.
-- Microsoft Excel: Data validation and analysis.
-- Power BI: Data visualisation and interactive dashboards.
-
-## Project Workflow
-
-1. Dataset collection and database setup.
-2. Data quality assessment.
-3. Data cleaning and transformation using SQL.
-4. Creation of clean analytical tables.
-5. Validation and export of processed datasets.
-6. Exploratory data analysis.
-7. Dashboard development in Power BI.
-8. Business insights and recommendations.
-
-## Data Cleaning
-
-- Analysed order status and data quality.
-- Focused the sales analysis on delivered orders.
-- Converted date columns into appropriate date formats.
-- Calculated order-level revenue and freight costs.
-- Aggregated item and review data before joining to prevent duplicate counting.
-- Translated product categories into English.
-- Preserved orders without customer reviews.
-- Created and validated clean analytical tables.
-
-## Repository Structure
-
-```text
-ecommerce-sales-customer-satisfaction/
-|
-|-- data/
-|   |-- raw/
-|   |-- processed/
-|
-|-- sql/
-|   |-- 00_setup_checks.sql
-|   |-- 01_data_quality_checks.sql
-|   |-- 02_create_clean_tables.sql
-|   |-- 03_validate_clean_tables.sql
-|
-|-- excel/
-|-- powerbi/
-|-- images/
-|-- report/
-|-- README.md
-|-- .gitignore
-```
-
-## Project Progress
-
-- Dataset setup completed.
-- Data quality checks completed.
-- Data cleaning completed.
-- Clean tables created and validated.
-- Processed datasets exported.
-- SQL analysis in progress.
-- Excel analysis pending.
-- Power BI dashboard pending.
-
-## Data Notes
-- The Import Wizard loaded only 279 of 99,224 rows into the reviews table
-  because the comment fields contain line breaks. I found it by checking row
-  counts after the import, then reloaded the table with LOAD DATA, skipping the
-  comment columns (see sql/00b_reload_order_reviews.sql).
-- After the fix, orders_clean has 96,470 delivered orders, 95,824 of them with
-  a review score.
-- 8 delivered orders had no delivery date and were removed, since delivery
-  delay cannot be calculated for them.
+Script: [`sql/00b_reload_order_reviews.sql`](sql/00b_reload_order_reviews.sql)
 
 ## Key Findings
+- Revenue was BRL 13.22M from 96,470 orders, with an average order value of BRL 137.04.
+- São Paulo (SP) generated BRL 5.07M, about 38% of revenue.
+- Average review score fell from 4.29 for on-time orders to 1.70 for orders over 7 days late.
+- 6.8% of orders were late, and 12.8% of rated orders got 1 or 2 stars.
+- Office furniture was the lowest-rated category (3.64, minimum 100 orders).
+- Shipping cost share had only a small link with ratings (4.21 to 4.11).
 
-Will be updated after completing the analysis.
+## Recommendations
+1. Reduce late deliveries first, especially those over 3 days late.
+2. Warn customers early when an order is delayed.
+3. Review product quality and delivery for office furniture.
 
-## Business Recommendations
+## Project Files
+- `sql/`: SQL scripts, numbered in the order they were run
+- `excel/`: validation workbook
+- `powerbi/`: dashboard file
+- `images/`: dashboard screenshots
 
-Will be added based on the final analytical findings.
+## Data
+[Olist Brazilian E-Commerce dataset (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Raw files are not included in this repository.

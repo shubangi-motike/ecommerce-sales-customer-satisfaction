@@ -42,7 +42,9 @@ AND (
     order_delivered_customer_date IS NULL
     OR TRIM(order_delivered_customer_date) = ''
 );
--- Result: 0 delivered orders with missing delivery dates.
+-- RESULT: 8 delivered orders have no delivery date.
+-- DECISION: removed from orders_clean (cannot calculate delay).
+-- CHECK: 96,478 delivered - 8 = 96,470 rows in orders_clean.
 
 -- 5. CHECK ORDERS WITH MULTIPLE REVIEWS
 select count(*) as orders_with_multiple_review
@@ -53,7 +55,7 @@ group by order_id
 having count(*) >1
 ) as temp;
 -- orders_with_multiple_review
--- 0
+-- 547
 
 -- 6. CHECK ORDERS WITHOUT ITEMS
 select count(*)

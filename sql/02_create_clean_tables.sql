@@ -36,7 +36,7 @@ from orders o
 join customers c
 ON o.customer_id= c.customer_id
 where o.order_status = 'delivered'
-)--
+)
 SELECT b.order_id,
 b.customer_unique_id, 
 b.customer_city,
@@ -73,7 +73,7 @@ where b.delivered_date is not null;
 
 
 alter table category_translation
-rename column ï»¿product_category_name
+rename column product_category_name
 to product_category_name;
 
 

@@ -56,7 +56,7 @@ ORDER BY month;
 -- so the business has plateaued.
 
 
---Q3: Top and bottom product categories by revenue
+-- Q3: Top and bottom product categories by revenue
 select 
 category,
 ROUND(sum(price),0) as revenue,
@@ -101,8 +101,8 @@ order by revenue DESC;
 -- PR                 4923      666064     5.0
 
 
-Section B: Customer satisfaction drivers
-Q5: How are review scores spread?
+-- Section B: Customer satisfaction drivers
+-- Q5: How are review scores spread?
 select
 count(*)  AS rated_orders,
 ROUND(AVG(review_score),2) AS avg_score,
@@ -115,11 +115,11 @@ where review_score IS NOT NULL;
 -- 95824          4.16        12.8            78.9
 
 SELECT
-ROUND(review_score) as stars
-count(*)  AS orders
+ROUND(review_score) as stars,
+count(*)  AS orders,
 ROUND(100* COUNT(*)/SUM(COUNT(*)) OVER(),1) AS pct
 from orders_clean
-WHERE order_reviews IS NOT NULL
+WHERE review_score IS NOT NULL
 GROUP BY ROUND(review_score)
 ORDER BY stars;
 -- RESULT:
@@ -134,3 +134,127 @@ ORDER BY stars;
 -- 78.9% of rated orders get 4 or 5 stars. But 12.8% are low-rated (1-2 stars),
 -- and most of those are 1-star (9.7%), so unhappy customers tend to give the
 -- lowest score. This 12.8% is the baseline that Q6 to Q8 compare against.
+
+
+-- Q6: Do late deliveries get lower reviews?
+select
+CASE
+WHEN delay_days <=0 THEN '1. on time or early'
+WHEN delay_days <=3 THEN '2. 1-3 days late'
+WHEN delay_days <=7 THEN '3. 4-7 days late'
+ELSE '4. more than 7 days late'
+END AS delay_bucket,
+COUNT(*) AS orders ,
+ROUND(AVG(review_score),2) AS avg_review,
+ ROUND(100 * SUM(review_score <= 2) / COUNT(*), 1) AS pct_low_rated
+from orders_clean
+where review_score IS NOT NULL
+GROUP BY 1
+ORDER BY 1;
+-- RESULT:
+-- delay_bucket               orders    avg_review    pct_low_rated
+-- 1. On time or early         89443     4.29          9.2
+-- 2. 1-3 days late            1852      3.29          32.2
+-- 3. 4-7 days late            1748      2.11          67.6
+-- 4. More than 7 days late    2781      1.70          79.2
+--
+-- BUSINESS INSIGHT:
+-- Average review scores decrease as delivery delays increase.
+-- The percentage of low-rated orders also increases significantly.
+-- Orders delivered more than 7 days late have an average
+-- review score of 1.70, with 79.2% receiving low ratings.
+-- Only about 6.7% of rated orders arrive late (6,381 orders), but they make up
+-- roughly one third of all low-rated orders. Even on-time orders have 9.2%
+-- low ratings, so delivery is not the only driver.
+--
+-- CONCLUSION:
+-- Longer delivery delays are strongly associated with
+-- lower customer satisfaction.
+
+
+
+-- Q7: Which categories get the lowest reviews?
+-- Each order is counted once per category, so an order with several items
+-- does not count several times.
+WITH category_orders AS (
+SELECT
+i.category,
+i.order_id,
+SUM(i.price) AS revenue,
+MAX(o.review_score) AS review_score
+FROM items_clean i
+JOIN orders_clean o
+ON i.order_id = o.order_id
+WHERE o.review_score IS NOT NULL
+AND i.category <> 'unknown'
+GROUP BY i.category, i.order_id
+)
+SELECT
+category,
+COUNT(*) AS orders,
+ROUND(SUM(revenue),0) AS revenue,
+ROUND(AVG(review_score),2) AS avg_review
+FROM category_orders
+GROUP BY category
+HAVING COUNT(*) >= 100
+ORDER BY avg_review ASC
+LIMIT 10;
+-- RESULT:
+-- category                    orders    revenue    avg_review
+-- office_furniture              1244     265270          3.64
+-- fashion_male_clothing          105      10257          3.82
+-- audio                          345      50291          3.84
+-- home_confort                   390      57232          3.89
+-- fixed_telephony                209      54715          3.97
+-- construction_tools_safety      158      38744          3.97
+-- home_construction              481      81155          3.99
+-- bed_bath_table                9177    1013591          4.00
+-- fashion_underwear_beach        116       9256          4.01
+-- telephony                     4069     307798          4.05
+
+-- BUSINESS INSIGHT:
+-- All 10 categories score below the overall average of 4.16. Office furniture
+-- is the lowest at 3.64 (1,244 orders). Bed bath table (9,177 orders, 1.01M
+-- revenue) combines high volume with a below-average rating, so improving it
+-- would reach many customers.
+
+-- CONCLUSION:
+-- Some categories combine substantial revenue with
+-- comparatively lower customer ratings and may deserve
+-- further investigation.
+
+
+
+-- Q8: Does high shipping cost go with low reviews?
+select
+CASE 
+WHEN freight/revenue <0.10 THEN '1.under 10%'
+WHEN freight/revenue <0.25 THEN '2.10-25%'
+WHEN freight/revenue <0.50 THEN '3.25-50%'
+ELSE '4.50% or more'
+END AS freight_share_of_price,
+count(*) as orders,
+ROUND(AVG(review_score),2) AS avg_review 
+FROM orders_clean
+where review_score IS NOT NULL 
+GROUP BY 1
+ORDER BY 1 ;
+-- RESULT:
+-- freight_share_of_price    orders    avg_review
+-- 1. under 10%               15145     4.21
+-- 2. 10-25%                  37899     4.17
+-- 3. 25-50%                  27598     4.14
+-- 4. 50% or more             15182     4.11
+
+-- BUSINESS INSIGHT:
+-- Average review scores show a gradual decline as
+-- freight share of product price increases.
+-- However, the difference is relatively small:
+-- 4.21 for orders under 10% compared with 4.11
+-- for orders with freight share of 50% or more.
+
+
+-- CONCLUSION:
+-- Freight share has only a small link with ratings (4.21 vs 4.11), much weaker
+-- than delivery delay in Q6 (4.29 on time vs 1.70 for 7+ days late). Delivery
+-- delay is the stronger driver of unhappy customers.

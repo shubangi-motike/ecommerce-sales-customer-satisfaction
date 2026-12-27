@@ -16,7 +16,7 @@ FROM orders_clean;
 -- CHECK 2: CHECK FOR MISSING PURCHASE DATES AND REVENUE
 SELECT COUNT(*) AS missing_records
 FROM orders_clean
-WHERE purchase_date IS NULL
+WHERE purchased_date IS NULL
    OR revenue IS NULL;
 -- Expected Result: 0
 
@@ -24,7 +24,7 @@ WHERE purchase_date IS NULL
 SELECT 
 MIN(purchased_date), max(purchased_date)
 from orders_clean;
-RESULT:
+-- RESULT:
 -- First Purchase Date : 2016-09-15 12:16:38
 -- Last Purchase Date  : 2018-08-29 15:00:37
 
