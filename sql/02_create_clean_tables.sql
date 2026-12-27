@@ -72,8 +72,10 @@ where b.delivered_date is not null;
 -- SECTION 3: CREATE ITEMS_CLEAN TABLE
 
 
+-- The CSV import added hidden characters (a byte order mark) to the start of
+-- this column name, so it is renamed before joining.
 alter table category_translation
-rename column product_category_name
+rename column `ï»¿product_category_name`
 to product_category_name;
 
 
